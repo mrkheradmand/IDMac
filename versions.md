@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## 1.3.2 (build 18) — 2026-12-05
+
+### Added
+- **Menu Bar Settings Regression Coverage (`Tests/WindowManagementTests.swift`)**:
+  - Added automated test verification ensuring `MenuBarManager.openSettingsAction()` invokes SwiftUI `openSettings` without revealing a hidden `mainWindow` or triggering `openMainWindowAction`.
+
+### Modified
+- **Menu Bar Settings Action (`ContentView.swift`, `MenuBarManager.swift`)**:
+  - Registered SwiftUI `@Environment(\.openSettings)` inside `ContentView` and updated `MenuBarManager.openSettingsAction()` to invoke it instead of calling `showMainWindow()` and the deprecated `showSettingsWindow:` selector.
+  - Activated and ordered visible non-main Settings windows to the front on the next runloop pass so Settings appears reliably even when the main window is hidden in the menu bar.
+- **Version Metadata Synchronization (`Info.plist`, `UpdateManager.swift`, `extensions/firefox/`)**:
+  - Synchronized fallback version strings and Firefox Companion extension metadata to `1.3.2` (build `18`).
+
+### Removed
+- Eliminated unintended main window reopening when selecting **Settings…** from the menu bar status menu.
+
+---
+
 ## 1.3.1 (build 17) — 2026-12-05
 
 ### Added

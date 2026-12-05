@@ -29,6 +29,7 @@ public struct WindowAccessor: NSViewRepresentable {
 
 public struct ContentView: View {
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     public init() {}
 
@@ -39,6 +40,9 @@ public struct ContentView: View {
             .onAppear {
                 MenuBarManager.shared.registerOpenMainWindow {
                     openWindow(id: "main")
+                }
+                MenuBarManager.shared.registerOpenSettings {
+                    openSettings()
                 }
             }
     }

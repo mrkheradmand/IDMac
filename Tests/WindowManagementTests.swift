@@ -34,6 +34,10 @@ struct WindowManagementTests {
         manager.registerOpenMainWindow {
             openActionCount += 1
         }
+        var openSettingsCount = 0
+        manager.registerOpenSettings {
+            openSettingsCount += 1
+        }
 
         let window = NSWindow(
             contentRect: NSRect(x: 100, y: 100, width: 800, height: 500),
@@ -58,9 +62,13 @@ struct WindowManagementTests {
         check(!window.isMiniaturized, "showMainWindow should deminiaturize minimized window")
         check(window.isVisible, "deminiaturized window should be visible")
 
-        // 3. Closing to menu bar hides window but preserves mainWindow; reopen restores it without opening a second window
+        // 3. Closing to menu bar hides window but preserves mainWindow; Settings does not reopen mainWindow
         check(manager.handleWindowShouldClose(window) == false, "windowShouldClose should return false when keepRunningInMenuBar is true")
         check(!window.isVisible, "window should be hidden after orderOut")
+        manager.openSettingsAction()
+        check(openSettingsCount == 1, "openSettingsAction should invoke openSettingsWindowAction")
+        check(!window.isVisible, "openSettingsAction should not reveal hidden mainWindow")
+        check(openActionCount == 0, "openSettingsAction should not invoke openMainWindowAction")
         check(manager.mainWindow === window, "mainWindow should remain registered while hidden in menu bar")
         check(!manager.shouldTerminateAfterLastWindowClosed(), "app should not terminate after window close when running in menu bar")
         check(manager.handleReopen() == false, "handleReopen should return false when hidden mainWindow exists")

@@ -38,11 +38,11 @@
 		</data>
 		<key>Resources/extensions/firefox/manifest.json</key>
 		<data>
-		457HLPZ8BfBzu5qc2YvwoAuI+fg=
+		Z6pavIxMbjjZ27umXngKziZGvq4=
 		</data>
 		<key>Resources/extensions/firefox/popup.html</key>
 		<data>
-		TKPM9XsmrK+u5DdBTGzDWW+JAgA=
+		AqhqVvR/Rjq9QTGalNu+Kb+7SzQ=
 		</data>
 		<key>Resources/extensions/firefox/popup.js</key>
 		<data>
@@ -50,7 +50,7 @@
 		</data>
 		<key>Resources/extensions/idmac-firefox.xpi</key>
 		<data>
-		RcjtOYCASNrmatW9X7Tt3QRWTWk=
+		S7j6+IOz1DG+EK4rWuFd4vF7XSI=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -136,14 +136,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			tvxnLHQ/0D+lvlzEIk8mBAXdqL0TupQM6chPpxRlieE=
+			VrXiA1eYfqk3qUS0cuT8ZMML1/UQ0ALzkEfyHgzo3Nc=
 			</data>
 		</dict>
 		<key>Resources/extensions/firefox/popup.html</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			GaWql2kHhryCmklEQv79SA9TXvBJvYM1OU3Rs6DQlQc=
+			FIUHLdIisi+tT/5wzyd3X3MeUvwJi2f8Z/6kv65d6jU=
 			</data>
 		</dict>
 		<key>Resources/extensions/firefox/popup.js</key>
@@ -157,7 +157,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			CEGlKB22ph6M3p5lJxpms/uj1ZFN20yUKoE5G9WTF6A=
+			FYNAKt7m0PXePle8E0sHuYvAvYtzjc0Gt1APRDKTDvk=
 			</data>
 		</dict>
 	</dict>

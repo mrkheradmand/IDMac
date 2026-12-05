@@ -8,6 +8,7 @@ public final class MenuBarManager: NSObject, NSMenuDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem?
     public weak var mainWindow: NSWindow?
     private var openMainWindowAction: (() -> Void)?
+    private var openSettingsWindowAction: (() -> Void)?
 
     private override init() {
         super.init()
@@ -75,6 +76,10 @@ public final class MenuBarManager: NSObject, NSMenuDelegate, NSWindowDelegate {
 
     public func registerOpenMainWindow(_ action: @escaping () -> Void) {
         self.openMainWindowAction = action
+    }
+
+    public func registerOpenSettings(_ action: @escaping () -> Void) {
+        self.openSettingsWindowAction = action
     }
 
     // MARK: - NSMenuDelegate
@@ -204,8 +209,19 @@ public final class MenuBarManager: NSObject, NSMenuDelegate, NSWindowDelegate {
     }
 
     @objc public func openSettingsAction() {
-        showMainWindow()
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        NSApp.activate(ignoringOtherApps: true)
+        if let openSettingsWindowAction {
+            openSettingsWindowAction()
+        } else {
+            NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        }
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
+            for window in NSApp.windows where window !== self.mainWindow && !(window is NSPanel) && window.isVisible {
+                window.makeKeyAndOrderFront(nil)
+                window.orderFrontRegardless()
+            }
+        }
     }
 
     @objc public func checkUpdatesAction() {
