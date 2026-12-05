@@ -28,11 +28,18 @@ public struct WindowAccessor: NSViewRepresentable {
 }
 
 public struct ContentView: View {
+    @Environment(\.openWindow) private var openWindow
+
     public init() {}
 
     public var body: some View {
         MainSplitView()
             .frame(minWidth: 800, minHeight: 500)
             .background(WindowAccessor())
+            .onAppear {
+                MenuBarManager.shared.registerOpenMainWindow {
+                    openWindow(id: "main")
+                }
+            }
     }
 }

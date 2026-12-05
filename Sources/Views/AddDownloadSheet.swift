@@ -228,7 +228,7 @@ public struct AddDownloadSheet: View {
                 }
             } else {
                 await MainActor.run {
-                    detectedFilename = url.lastPathComponent
+                    detectedFilename = DownloadEngine.resolveFilename(from: url)
                     detectedSize = 0
                     detectedResume = false
                     isProbing = false

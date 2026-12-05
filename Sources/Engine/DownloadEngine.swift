@@ -58,15 +58,11 @@ public actor DownloadEngine {
         let acceptRanges = httpResponse.value(forHTTPHeaderField: "Accept-Ranges")?.lowercased()
         let supportsResume = acceptRanges?.contains("bytes") ?? (httpResponse.statusCode == 206 || totalSize > 0)
 
-        var filename = url.lastPathComponent
-        if let disposition = httpResponse.value(forHTTPHeaderField: "Content-Disposition") {
-            if let extracted = parseFilename(fromContentDisposition: disposition) {
-                filename = extracted
-            }
-        }
-        if filename.isEmpty || filename == "/" {
-            filename = "download_\(Int(Date().timeIntervalSince1970))"
-        }
+        let filename = resolveFilename(
+            from: url,
+            responseURL: httpResponse.url,
+            contentDisposition: httpResponse.value(forHTTPHeaderField: "Content-Disposition")
+        )
 
         let contentType = httpResponse.value(forHTTPHeaderField: "Content-Type")
         let etag = httpResponse.value(forHTTPHeaderField: "ETag")
@@ -82,16 +78,96 @@ public actor DownloadEngine {
         )
     }
 
+    public static func resolveFilename(
+        from url: URL,
+        responseURL: URL? = nil,
+        contentDisposition: String? = nil
+    ) -> String {
+        if let disposition = contentDisposition,
+           let extracted = parseFilename(fromContentDisposition: disposition) {
+            return extracted
+        }
+        if let redirected = responseURL, let name = sanitizedFilename(redirected.lastPathComponent) {
+            return name
+        }
+        if let name = sanitizedFilename(url.lastPathComponent) {
+            return name
+        }
+        if let redirected = responseURL, let name = filenameFromQuery(of: redirected) {
+            return name
+        }
+        if let name = filenameFromQuery(of: url) {
+            return name
+        }
+        return "download_\(Int(Date().timeIntervalSince1970))"
+    }
+
     private static func parseFilename(fromContentDisposition header: String) -> String? {
-        let pattern = "filename[*]?=['\"]?([^'\";]+)['\"]?"
-        if let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) {
-            let nsString = header as NSString
-            let results = regex.matches(in: header, options: [], range: NSRange(location: 0, length: nsString.length))
-            if let match = results.first, match.numberOfRanges > 1 {
-                return nsString.substring(with: match.range(at: 1))
+        let nsHeader = header as NSString
+        let fullRange = NSRange(location: 0, length: nsHeader.length)
+
+        // Prefer RFC 5987 filename*=charset'lang'percent-encoded-value
+        if let regex = try? NSRegularExpression(pattern: "filename\\*\\s*=\\s*([^;\\r\\n]+)", options: .caseInsensitive),
+           let match = regex.firstMatch(in: header, options: [], range: fullRange),
+           match.numberOfRanges > 1 {
+            var value = nsHeader.substring(with: match.range(at: 1))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
+            let parts = value.split(separator: "'", maxSplits: 2, omittingEmptySubsequences: false)
+            if parts.count == 3 {
+                value = String(parts[2]).removingPercentEncoding ?? String(parts[2])
+            }
+            if let clean = sanitizedFilename(value) {
+                return clean
+            }
+        }
+
+        // Standard filename="..." / filename='...' / filename=token
+        if let regex = try? NSRegularExpression(pattern: "(?:^|[;\\s])filename\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^;\\s\\r\\n]+))", options: .caseInsensitive),
+           let match = regex.firstMatch(in: header, options: [], range: fullRange) {
+            for group in 1..<match.numberOfRanges {
+                let range = match.range(at: group)
+                if range.location != NSNotFound {
+                    let raw = nsHeader.substring(with: range)
+                    if let clean = sanitizedFilename(raw) {
+                        return clean
+                    }
+                }
             }
         }
         return nil
+    }
+
+    private static func filenameFromQuery(of url: URL) -> String? {
+        guard let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else {
+            return nil
+        }
+        let preferredKeys: Set<String> = ["filename", "file", "name", "f", "path"]
+        let ordered = items.filter { preferredKeys.contains($0.name.lowercased()) }
+            + items.filter { !preferredKeys.contains($0.name.lowercased()) }
+
+        for item in ordered {
+            guard let value = item.value, !value.isEmpty, !value.contains("://") else { continue }
+            guard let candidate = sanitizedFilename(value) else { continue }
+            let ext = (candidate as NSString).pathExtension
+            let stem = (candidate as NSString).deletingPathExtension
+            if !stem.isEmpty, (1...8).contains(ext.count),
+               ext.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }),
+               ext.contains(where: { $0.isLetter }) {
+                return candidate
+            }
+        }
+        return nil
+    }
+
+    private static func sanitizedFilename(_ raw: String) -> String? {
+        let normalized = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "\\", with: "/")
+        guard !normalized.isEmpty, normalized != "/", normalized != ".", normalized != ".." else { return nil }
+        let component = URL(fileURLWithPath: normalized).lastPathComponent
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !component.isEmpty, component != "/", component != ".", component != ".." else { return nil }
+        return component
     }
 
     public func pause() async {

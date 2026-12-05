@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## 1.3.1 (build 17) — 2026-12-05
+
+### Added
+- **Window Management Regression Tests (`Tests/WindowManagementTests.swift`)**:
+  - Added automated checks covering single-window reopen behavior when the main window is open, minimized, hidden in the menu bar, or closed.
+
+### Modified
+- **Single-Window Lifecycle & Reopen Handling (`IDMacApp.swift`, `ContentView.swift`, `MenuBarManager.swift`)**:
+  - Switched the main scene from `WindowGroup` to single-instance `Window("IDMac", id: "main")` with `.handlesExternalEvents(matching: ["*"])` so reopening IDMac or opening `idmac://` URLs never spawns a second main window.
+  - Updated `MenuBarManager.presentWindow(_:)` to `deminiaturize(nil)` minimized windows before bringing them forward.
+  - Updated `AppDelegate.applicationShouldHandleReopen` and `applicationShouldTerminateAfterLastWindowClosed` via `MenuBarManager` to restore existing minimized or menu-bar-hidden windows without creating duplicates, while keeping background menu-bar execution active.
+  - Registered SwiftUI `openWindow(id: "main")` fallback in `ContentView` for cases where the window was genuinely closed (`keepRunningInMenuBar` disabled).
+  - Bumped application bundle version to 1.3.1 (build 17).
+
+### Removed
+- Eliminated duplicate main window creation when reopening IDMac while minimized, hidden in the menu bar, or already open.
+
+---
+
 ## 1.3.0 (build 16) — 2026-10-25
 
 ### Added

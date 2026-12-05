@@ -7,6 +7,7 @@ public final class MenuBarManager: NSObject, NSMenuDelegate, NSWindowDelegate {
 
     private var statusItem: NSStatusItem?
     public weak var mainWindow: NSWindow?
+    private var openMainWindowAction: (() -> Void)?
 
     private override init() {
         super.init()
@@ -70,6 +71,10 @@ public final class MenuBarManager: NSObject, NSMenuDelegate, NSWindowDelegate {
             self.mainWindow = window
             window.delegate = self
         }
+    }
+
+    public func registerOpenMainWindow(_ action: @escaping () -> Void) {
+        self.openMainWindowAction = action
     }
 
     // MARK: - NSMenuDelegate
@@ -151,21 +156,38 @@ public final class MenuBarManager: NSObject, NSMenuDelegate, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
 
         if let window = mainWindow {
-            window.makeKeyAndOrderFront(nil)
-            window.orderFrontRegardless()
-        } else {
-            if let window = NSApp.windows.first(where: { !($0 is NSPanel) && $0.canBecomeKey }) {
-                mainWindow = window
-                window.delegate = self
-                window.makeKeyAndOrderFront(nil)
-                window.orderFrontRegardless()
-            } else if let window = NSApp.windows.first(where: { !($0 is NSPanel) }) {
-                mainWindow = window
-                window.delegate = self
-                window.makeKeyAndOrderFront(nil)
-                window.orderFrontRegardless()
-            }
+            presentWindow(window)
+        } else if let window = NSApp.windows.first(where: {
+            !($0 is NSPanel) && ($0.identifier?.rawValue == "main" || $0.identifier?.rawValue.hasPrefix("main-") == true)
+        }) {
+            mainWindow = window
+            window.delegate = self
+            presentWindow(window)
+        } else if let openMainWindowAction {
+            openMainWindowAction()
         }
+    }
+
+    public func handleReopen() -> Bool {
+        if mainWindow != nil {
+            showMainWindow()
+            return false
+        }
+        return true
+    }
+
+    public func shouldTerminateAfterLastWindowClosed() -> Bool {
+        let keepInMenuBar = UserDefaults.standard.object(forKey: "keepRunningInMenuBar") as? Bool ?? true
+        let menuBarEnabled = UserDefaults.standard.object(forKey: "showMenuBarIcon") as? Bool ?? true
+        return !(keepInMenuBar && menuBarEnabled)
+    }
+
+    private func presentWindow(_ window: NSWindow) {
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
     }
 
     @objc public func addDownloadAction() {
@@ -219,6 +241,12 @@ public final class MenuBarManager: NSObject, NSMenuDelegate, NSWindowDelegate {
     // MARK: - NSWindowDelegate
     public func windowShouldClose(_ sender: NSWindow) -> Bool {
         return handleWindowShouldClose(sender)
+    }
+
+    public func windowWillClose(_ notification: Notification) {
+        if let window = notification.object as? NSWindow, window === mainWindow {
+            mainWindow = nil
+        }
     }
 }
 

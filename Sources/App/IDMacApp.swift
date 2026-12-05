@@ -91,10 +91,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag {
-            MenuBarManager.shared.showMainWindow()
-        }
-        return true
+        return MenuBarManager.shared.handleReopen()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return MenuBarManager.shared.shouldTerminateAfterLastWindowClosed()
     }
 }
 
@@ -122,12 +123,13 @@ struct IDMacApp: App {
     }()
 
     var body: some Scene {
-        WindowGroup {
+        Window("IDMac", id: "main") {
             ContentView()
                 .onOpenURL { url in
                     handleIncomingURL(url)
                 }
         }
+        .handlesExternalEvents(matching: ["*"])
         .defaultSize(width: 1060, height: 640)
         .modelContainer(sharedModelContainer)
         .commands {

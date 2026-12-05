@@ -39,9 +39,11 @@ public final class DownloadCoordinator {
             return false
         }
 
-        var detectedFilename = customFilename ?? url.lastPathComponent
-        if detectedFilename.isEmpty {
-            detectedFilename = "download_\(Int(Date().timeIntervalSince1970))"
+        var detectedFilename: String
+        if let custom = customFilename, !custom.isEmpty {
+            detectedFilename = custom
+        } else {
+            detectedFilename = DownloadEngine.resolveFilename(from: url)
         }
         var totalSize: Int64 = 0
         var supportsResume = false

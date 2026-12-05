@@ -10,7 +10,7 @@
 		</data>
 		<key>Resources/Assets.car</key>
 		<data>
-		fKKhDKIFTb/Yn84m4hYNcAQxTRE=
+		+lL5/Th22ZnqhRiVHHit8l32ZQY=
 		</data>
 		<key>Resources/extensions/firefox/background.js</key>
 		<data>
@@ -50,11 +50,32 @@
 		</data>
 		<key>Resources/extensions/idmac-firefox.xpi</key>
 		<data>
-		H/r7paXR07999Kr3RbQG3TtH39s=
+		RcjtOYCASNrmatW9X7Tt3QRWTWk=
 		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
+		<key>MacOS/IDMac.dSYM/Contents/Info.plist</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Nwi/l8vwQL+mPl4O9map/5Kfv4wsacsQg8UnEBQBoPg=
+			</data>
+		</dict>
+		<key>MacOS/IDMac.dSYM/Contents/Resources/DWARF/IDMac</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			wPTYVDXtL5v7JIWvqDRk/bmO1dJcr7Ddcxoql0qKm6Q=
+			</data>
+		</dict>
+		<key>MacOS/IDMac.dSYM/Contents/Resources/Relocations/aarch64/IDMac.yml</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Mrf/HmiRaR4jGF7PDjCmjPek0+mYQKzhReH5Ft9A5qI=
+			</data>
+		</dict>
 		<key>Resources/AppIcon.icns</key>
 		<dict>
 			<key>hash2</key>
@@ -66,7 +87,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			t7tE8webTHlDTiSO1b2SP6H1Z9QlG03/O6Vmc4Fp+LA=
+			3B7aUvGjzp+cI+RuvZK6gXqnnhL6sXjXULV8yLsxh3o=
 			</data>
 		</dict>
 		<key>Resources/extensions/firefox/background.js</key>
@@ -136,7 +157,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			lBtM1YreBeOKzIElMMMv0FE0phvcpPi91SdztGjM2Uc=
+			CEGlKB22ph6M3p5lJxpms/uj1ZFN20yUKoE5G9WTF6A=
 			</data>
 		</dict>
 	</dict>
